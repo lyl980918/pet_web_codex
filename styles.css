@@ -244,11 +244,14 @@ nav a:is(:hover, [aria-current])::after {
   position: sticky;
   top: 0;
   height: var(--screen);
+  /* Fill the space released by the browser bars without resizing the scroll track. */
+  height: 100dvh;
   overflow: clip;
 }
 .cinematic .shot {
   position: absolute;
   inset: 0;
+  height: 100%;
   opacity: 0;
   pointer-events: none;
 }
@@ -455,6 +458,9 @@ h2 {
 .cinematic .material:not(.visible) .layer-poster {
   display: none;
 }
+#flutes:not(.rendered) {
+  opacity: 0;
+}
 .layer-intro,
 .fold-copy {
   position: absolute;
@@ -480,7 +486,7 @@ h2 {
   position: absolute;
   inset: 0;
 }
-.machine-art :is(video, img) {
+.machine-art :is(video, img, .sequence) {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -502,11 +508,14 @@ h2 {
   transform-origin: right center;
   mask-image: linear-gradient(90deg, transparent, #000 37%);
 }
-.machine-art video {
+.machine-art :is(video, .sequence) {
   transition: opacity 0.5s;
 }
-.machine-art.detail video {
+.machine-art.detail :is(video, .sequence) {
   opacity: 0;
+}
+.story :is(video, .sequence)[hidden] {
+  display: none;
 }
 .machine-art.detail {
   background: black;
@@ -578,7 +587,7 @@ details p {
   line-height: 1.73;
   margin: -0.1em 2em 1.25em 0;
 }
-.fold video {
+.fold :is(video, .sequence) {
   position: absolute;
   top: 59%;
   left: 50%;
@@ -1107,7 +1116,8 @@ dialog .close {
     padding: 0.65em 1.15em;
   }
   .hero {
-    display: block;
+    /* Keep the title's top margin inside the shot before sticky positioning starts. */
+    display: flow-root;
     min-height: 530px;
   }
   .slide-art {
@@ -1245,7 +1255,7 @@ dialog .close {
   .fold-copy {
     top: 20%;
   }
-  .fold video {
+  .fold :is(video, .sequence) {
     width: 150%;
     max-width: none;
     height: 65%;
@@ -1512,7 +1522,11 @@ dialog .close {
     transform-origin: 60% top;
     transform: translateX(-60%) scale(var(--zoom));
   }
+  .cinematic .machine-art:not(.detail) .sequence {
+    height: calc(100% * var(--zoom));
+  }
   .cinematic .machine-art:not(.detail)::after {
+    bottom: -2px;
     transform-origin: top;
     transform: scaleY(var(--zoom));
   }

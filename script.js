@@ -12,6 +12,9 @@ const header = $('.header');
 const menu = $('.menu');
 const navLinks = $$('nav a');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const appleMobile =
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const mobileVideo = matchMedia('(max-width: 760px), (max-height: 540px) and (max-width: 960px)');
 const shortScreen = matchMedia('(max-height: 600px)');
 const stage = $('.stage');
@@ -36,6 +39,7 @@ let viewport = 0;
 let frame = 0;
 let layoutFrame = 0;
 let stageWidth = 0;
+let stageHeight = 0;
 let storyTop = 0;
 let headerHeight = 0;
 let productOffset = 0;
@@ -190,6 +194,11 @@ function afterHero() {
   if (cinematic) initScene();
   if (!navigator.connection?.saveData) {
     for (const el of slides.slice(1)) revealSlide(el);
+    // Keep a local still ready for a direct jump before the first sheet arrives.
+    if (appleMobile) {
+      $('.layer-poster').loading = 'eager';
+      for (const clip of $$('.story video')) if (!clip.poster) clip.poster = clip.dataset.poster;
+    }
   }
 }
 function warmup() {
@@ -336,8 +345,95 @@ function scrubber(video) {
     if (video.readyState >= 2) update();
   };
 }
-const rollers = scrubber($('.machine video'));
-const carton = scrubber($('.fold video'));
+
+// A paused video can stay on its poster indefinitely during iOS touch scrolling.
+// Each WebP sheet holds four Blender frames. Keep only nearby sheets in memory
+// and leave the last drawn frame visible while a new sheet is in flight.
+function scrollClip(video, name, count) {
+  if (!appleMobile) return scrubber(video);
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return scrubber(video);
+  canvas.className = 'sequence';
+  canvas.hidden = true;
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', video.getAttribute('aria-label'));
+  video.after(canvas);
+  const sheets = new Map();
+  let target = -1;
+
+  function draw() {
+    if (target < 0 || reduce.matches) return;
+    // A six-row overview spans the entire clip, even on a cold cache or fast fling.
+    const detail = sheets.get(Math.floor(target / 4));
+    const full = detail?.complete && detail.naturalWidth > 0;
+    const sheet = full ? detail : sheets.get('preview');
+    if (!sheet?.complete || !sheet.naturalWidth) return;
+    const cols = full ? 2 : count / 12;
+    const tile = full ? target % 4 : Math.round((target / (count - 1)) * (count / 2 - 1));
+    const w = sheet.naturalWidth / cols;
+    const h = sheet.naturalHeight / (full ? 2 : 6);
+    const scale = full ? 1 : 4;
+    if (canvas.width !== w * scale || canvas.height !== h * scale) {
+      canvas.width = w * scale;
+      canvas.height = h * scale;
+    }
+    const x = (tile % cols) * w;
+    const y = Math.floor(tile / cols) * h;
+    ctx.drawImage(sheet, x, y, w, h, 0, 0, canvas.width, canvas.height);
+    canvas.hidden = false;
+    video.hidden = true;
+  }
+
+  function requestSheet(index) {
+    const preview = index === 'preview';
+    if (sheets.has(index) || (!preview && (index < 0 || index * 4 >= count))) return;
+    const img = new Image();
+    const path = 'assets/scroll/' + name + '/' + index + '.webp';
+    sheets.set(index, img);
+    img.decoding = 'async';
+    if (preview) img.fetchPriority = 'high';
+    img.onload = () => {
+      if (preview || index === Math.floor(target / 4)) draw();
+    };
+    img.onerror = () => {
+      if (img.src === mediaHost + path) img.src = path;
+      else sheets.delete(index);
+    };
+    img.src = useCDN ? mediaHost + path : path;
+  }
+
+  function discard(index, img) {
+    img.onload = img.onerror = null;
+    if (!img.complete) img.removeAttribute('src');
+    sheets.delete(index);
+  }
+  reduce.addEventListener('change', () => {
+    if (!reduce.matches) return;
+    for (const [index, img] of sheets) discard(index, img);
+    target = -1;
+    canvas.hidden = true;
+    canvas.width = canvas.height = 1;
+    video.hidden = false;
+  });
+  return (progress) => {
+    if (!video.poster) video.poster = video.dataset.poster;
+    const next = Math.round(clamp(progress) * (count - 1));
+    if (next === target) return;
+    const direction = next > target ? 1 : -1;
+    target = next;
+    const index = Math.floor(next / 4);
+    for (const [key, img] of sheets) {
+      if (key !== 'preview' && Math.abs(key - index) > 1) discard(key, img);
+    }
+    requestSheet('preview');
+    requestSheet(index);
+    draw();
+    if (!navigator.connection?.saveData) requestSheet(index + direction);
+  };
+}
+const rollers = scrollClip($('.machine video'), 'rollers', 84);
+const carton = scrollClip($('.fold video'), 'carton', 60);
 let scene;
 let loading;
 async function initScene() {
@@ -359,6 +455,20 @@ async function initScene() {
   }
 }
 
+function drawPaper(progress) {
+  if (!scene) return;
+  try {
+    if (cinematic) scene.render(progress, stageWidth, stageHeight);
+    else scene.render(progress);
+    flutes.classList.add('rendered');
+  } catch {
+    // A failed framebuffer allocation must not interrupt the rest of the story.
+    flutes.hidden = true;
+    scene.dispose();
+    scene = null;
+  }
+}
+
 function showShot(shot, opacity, interactive = false) {
   shot.style.opacity = opacity;
   shot.classList.toggle('visible', opacity > 0);
@@ -375,10 +485,11 @@ function animateStory(t) {
   const enterMachine = smooth(2.16, 2.53, t);
   const enterFold = smooth(4.19, 4.48, t);
   const showControls = smooth(2.65, 3.16, t) * (1 - smooth(4, 4.33, t));
-  showShot(hero, 1 - enterPaper, t < 0.29);
+  // Fade in only the upper layer. Fading both at once exposes the black stage.
+  showShot(hero, enterPaper < 1 ? 1 : 0, t < 0.29);
   heroArt.style.filter = enterPaper > 0 && enterPaper < 1 ? 'blur(' + 12 * enterPaper + 'px)' : 'none';
-  showShot(material, enterPaper * (1 - enterMachine), t >= 0.61 && t < 2.2);
-  showShot(machine, enterMachine * (1 - enterFold), showControls > 0.4);
+  showShot(material, enterMachine < 1 ? enterPaper : 0, t >= 0.61 && t < 2.2);
+  showShot(machine, enterFold < 1 ? enterMachine : 0, showControls > 0.4);
   showShot(fold, enterFold, t >= 4.6);
   if (t < 0.8) {
     const exit = smooth(0.06, 0.43, t);
@@ -388,8 +499,8 @@ function animateStory(t) {
   }
   if (t > 0 && t < 2.55) initScene();
   if (t >= 0.26 && t <= 2.55) {
-    const p = clamp((t - 0.55) / 1.91);
-    if (scene) scene.render(p, stageWidth, viewport);
+    // Keep the paper lit through the dissolve, before the shader fades to black.
+    drawPaper(0.92 * clamp((t - 0.55) / 1.98));
     const intro = smooth(0.4, 0.72, t);
     const outro = smooth(1.36, 1.7, t);
     caption(layerIntro, intro * (1 - outro), 38 * (1 - intro - outro));
@@ -418,7 +529,7 @@ function animateInFlow() {
   const box = progress(fold);
   if (layers > -0.4 && layers < 1) {
     initScene();
-    if (scene) scene.render(0.83 * smooth(0.14, 0.98, layers));
+    drawPaper(0.83 * smooth(0.14, 0.98, layers));
   }
   if (press > -0.35 && press < 1) rollers(smooth(0.13, 0.92, press));
   if (box > -0.35 && box < 1) carton(smooth(0.15, 0.8, box));
@@ -478,6 +589,7 @@ function layout() {
       scene.dispose();
       scene = null;
       loading = false;
+      flutes.classList.remove('rendered');
     }
     for (const video of $$('.story video')) {
       video.poster = video.dataset.poster;
@@ -489,8 +601,11 @@ function layout() {
   cinematic = enable;
   document.documentElement.classList.toggle('cinematic', enable);
   if (!narrow.matches) setMenu(false);
-  viewport = cinematic ? stage.offsetHeight : innerHeight;
+  // The track is seven small viewports long. Only the visible stage grows
+  // when the address bar retracts, so a toolbar change cannot rewind the shot.
+  viewport = cinematic ? story.getBoundingClientRect().height / 7 : innerHeight;
   stageWidth = stage.clientWidth;
+  stageHeight = cinematic ? stage.clientHeight : innerHeight;
   storyTop = story.offsetTop;
   headerHeight = header.offsetHeight;
   // A resize can move the catalog by seven times the viewport change.
@@ -499,22 +614,23 @@ function layout() {
     const shift = sections[0].getBoundingClientRect().top - headerHeight - productOffset;
     if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' });
   }
-  // A collapsing browser toolbar fires resize events without changing the 100svh stage.
-  if (dust.width !== stageWidth || dust.height !== viewport) {
+  if (dust.width !== stageWidth || dust.height !== stageHeight) {
     dust.width = Math.max(1, stageWidth);
-    dust.height = Math.max(1, viewport);
+    dust.height = Math.max(1, stageHeight);
     stir();
   }
   paint();
 }
 window.addEventListener('scroll', schedule, { passive: true });
-window.addEventListener('resize', () => {
+function scheduleLayout() {
   if (layoutFrame) return;
   layoutFrame = requestAnimationFrame(() => {
     layoutFrame = 0;
     layout();
   });
-});
+}
+window.addEventListener('resize', scheduleLayout);
+if (appleMobile) window.visualViewport?.addEventListener('resize', scheduleLayout);
 reduce.addEventListener('change', layout);
 layout();
 if (location.hash) {
