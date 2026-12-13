@@ -18,8 +18,8 @@
       href="assets/collection/paper.avif"
       fetchpriority="high"
     />
-    <link rel="stylesheet" href="styles.css?v=6" />
-    <script defer src="script.js?v=6"></script>
+    <link rel="stylesheet" href="styles.css?v=7" />
+    <script defer src="script.js?v=7"></script>
     <noscript>
       <style>
         .machine-art video {
@@ -147,14 +147,15 @@
           </section>
 
           <section class="material shot" id="material" aria-labelledby="paper-heading">
-            <img
-              class="layer-poster"
-              loading="lazy"
-              decoding="async"
-              fetchpriority="low"
-              src="assets/flutes/poster.webp"
-              alt="三层平纸与两层波形纸交替粘合的五层瓦楞纸板"
-            />
+            <div class="paper-still">
+              <img
+                class="layer-poster"
+                loading="lazy"
+                decoding="async"
+                src="assets/flutes/poster.webp"
+                alt="三层平纸与两层波形纸交替粘合的五层瓦楞纸板"
+              />
+            </div>
             <canvas id="flutes" aria-hidden="true"></canvas>
             <div class="layer-intro">
               <h2 id="paper-heading">强度，藏在起伏之间。</h2>

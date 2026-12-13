@@ -24,6 +24,7 @@ const heroArt = $('.hero-visual');
 const heroCopy = $('.hero-copy');
 const heroFoot = $('.hero-foot');
 const material = $('.material');
+const paperStill = $('.paper-still');
 const layerIntro = $('.layer-intro');
 const machine = $('.machine');
 const machineArt = $('.machine-art');
@@ -193,12 +194,9 @@ function afterHero() {
   if (reduce.matches || scrollY > viewport) return;
   if (cinematic) initScene();
   if (!navigator.connection?.saveData) {
+    // Prioritize the next shot. Video stills can wait for actual scroll intent.
+    if (appleMobile) $('.layer-poster').loading = 'eager';
     for (const el of slides.slice(1)) revealSlide(el);
-    // Keep a local still ready for a direct jump before the first sheet arrives.
-    if (appleMobile) {
-      $('.layer-poster').loading = 'eager';
-      for (const clip of $$('.story video')) if (!clip.poster) clip.poster = clip.dataset.poster;
-    }
   }
 }
 function warmup() {
@@ -401,6 +399,13 @@ function scrollClip(video, name, count) {
       else sheets.delete(index);
     };
     img.src = useCDN ? mediaHost + path : path;
+    // A stalled CDN request may never fire an error. Rescue only the small
+    // overview, never duplicate the stream of high-resolution sheets.
+    if (preview && useCDN) {
+      setTimeout(() => {
+        if (sheets.get(index) === img && !img.complete && img.src === mediaHost + path) img.src = path;
+      }, 2500);
+    }
   }
 
   function discard(index, img) {
@@ -414,6 +419,7 @@ function scrollClip(video, name, count) {
     target = -1;
     canvas.hidden = true;
     canvas.width = canvas.height = 1;
+    video.style.removeProperty('scale');
     video.hidden = false;
   });
   return (progress) => {
@@ -429,6 +435,9 @@ function scrollClip(video, name, count) {
     requestSheet('preview');
     requestSheet(index);
     draw();
+    // Follow the gesture even before the first frame arrives. The sequence
+    // replaces the whole poster element, so the real frames retain their crop.
+    if (canvas.hidden) video.style.scale = String(1 + 0.16 * next / (count - 1));
     if (!navigator.connection?.saveData) requestSheet(index + direction);
   };
 }
@@ -456,7 +465,11 @@ async function initScene() {
 }
 
 function drawPaper(progress) {
-  if (!scene) return;
+  if (!scene) {
+    // Keep moving through the inline still while the mesh and textures load.
+    paperStill.style.transform = 'scale(' + (1 + 0.64 * progress * progress) + ')';
+    return;
+  }
   try {
     if (cinematic) scene.render(progress, stageWidth, stageHeight);
     else scene.render(progress);
