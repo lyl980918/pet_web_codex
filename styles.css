@@ -296,11 +296,11 @@ nav a:is(:hover, [aria-current])::after {
     opacity 0.75s var(--ease),
     transform 1.4s var(--ease);
 }
-.slide-art img:nth-child(2) {
+.slide-art picture:nth-child(2) img {
   left: 5%;
   object-position: 31% 50%;
 }
-.slide-art img:nth-child(3) {
+.slide-art picture:nth-child(3) img {
   left: 0;
   object-fit: contain;
   object-position: 100% 50%;
@@ -449,6 +449,10 @@ h2 {
   inset: 0;
   object-fit: cover;
 }
+#flutes[hidden],
+.cinematic .material:not(.visible) .layer-poster {
+  display: none;
+}
 .layer-intro,
 .fold-copy {
   position: absolute;
@@ -470,6 +474,7 @@ h2 {
   min-height: 580px;
 }
 .machine-art {
+  contain: layout paint;
   position: absolute;
   inset: 0;
 }
@@ -479,6 +484,9 @@ h2 {
   height: 100%;
   object-fit: cover;
   object-position: 60% center;
+}
+.machine-art img[hidden] {
+  display: none;
 }
 .machine-art img {
   left: auto;
@@ -921,7 +929,7 @@ dialog .close {
   }
 }
 @media (min-aspect-ratio: 2/1) {
-  .slide-art img:first-child {
+  .slide-art picture:first-child img {
     top: 0;
     height: 100%;
     object-position: 30% 49%;
@@ -951,7 +959,7 @@ dialog .close {
   nav {
     gap: 3vw;
   }
-  .slide-art img:not(:last-child) {
+  .slide-art picture:not(:last-child) img {
     left: 8%;
   }
   .product-nav button + button {
@@ -1130,8 +1138,8 @@ dialog .close {
   .slide-art {
     inset: 34% 0 4%;
   }
-  .slide-art img:not(:last-child),
-  .slide-art img:last-child {
+  .slide-art picture:not(:last-child) img,
+  .slide-art picture:last-child img {
     top: 0;
     left: auto;
     right: 0;
@@ -1141,19 +1149,19 @@ dialog .close {
     object-position: 48% 50%;
     mask-image: linear-gradient(to bottom, transparent 0, #000 21%, #000 81%, transparent 99%);
   }
-  .slide-art img:first-child {
+  .slide-art picture:first-child img {
     object-position: 37% 50%;
   }
-  .slide-art img:nth-child(2) {
+  .slide-art picture:nth-child(2) img {
     mask-image: linear-gradient(to bottom, transparent 7%, black 25%, black 79%, transparent 98%);
   }
-  .slide-art img:last-child {
+  .slide-art picture:last-child img {
     width: 153%;
     object-fit: contain;
     object-position: 100% 50%;
     mask-image: linear-gradient(transparent 13%, black 28%, black 71%, transparent 85%);
   }
-  .slide-art img:nth-child(2) {
+  .slide-art picture:nth-child(2) img {
     width: 136%;
     object-position: 57% center;
   }
@@ -1407,8 +1415,8 @@ dialog .close {
   .slide-art {
     inset: 32% 0 4%;
   }
-  .slide-art img:not(:last-child),
-  .slide-art img:last-child {
+  .slide-art picture:not(:last-child) img,
+  .slide-art picture:last-child img {
     width: 121%;
     object-fit: contain;
     object-position: right center;
@@ -1416,6 +1424,7 @@ dialog .close {
 }
 @media (max-height: 680px) and (orientation: portrait) {
   .machine-art {
+    --shrink: 0.54;
     height: calc(100% - var(--shade, 1) * 54%);
   }
   .machine-copy {
@@ -1437,6 +1446,26 @@ dialog .close {
     top: 18%;
   }
 }
+/* On tall screens the video always fits by height. Keep its layout fixed
+   and zoom about the same 60% focal point used by object-position. */
+@media (max-aspect-ratio: 4/5) and (min-height: 601px) {
+  .cinematic .machine-art:not(.detail) {
+    height: 100%;
+    --zoom: calc(1 - var(--shade, 1) * var(--shrink, 0.5));
+  }
+  .cinematic .machine-art:not(.detail) video {
+    left: 60%;
+    max-width: none;
+    width: auto;
+    aspect-ratio: 16 / 9;
+    transform-origin: 60% top;
+    transform: translateX(-60%) scale(var(--zoom));
+  }
+  .cinematic .machine-art:not(.detail)::after {
+    transform-origin: top;
+    transform: scaleY(var(--zoom));
+  }
+}
 @media (max-height: 600px) and (orientation: landscape) {
   .hero {
     min-height: 335px;
@@ -1448,8 +1477,8 @@ dialog .close {
   .slide-art {
     inset: 0;
   }
-  .slide-art img:not(:last-child),
-  .slide-art img:last-child {
+  .slide-art picture:not(:last-child) img,
+  .slide-art picture:last-child img {
     width: 100%;
     top: 0;
     left: 9%;

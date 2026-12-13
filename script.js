@@ -12,6 +12,7 @@ const header = $('.header');
 const menu = $('.menu');
 const navLinks = $$('nav a');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const mobileVideo = matchMedia('(max-width: 760px), (max-height: 540px) and (max-width: 960px)');
 const shortScreen = matchMedia('(max-height: 600px)');
 const stage = $('.stage');
 const story = $('.story');
@@ -26,11 +27,17 @@ const machineArt = $('.machine-art');
 const machineCopy = $('.machine-copy');
 const fold = $('.fold');
 const foldCopy = $('.fold-copy');
-const sections = $$('.section');
+const sections = $$('.section').slice(0, 3);
+const shots = $$('.shot');
+const processImages = $$('.machine-art img');
 const flutes = $('#flutes');
 let cinematic = false;
 let viewport = 0;
 let frame = 0;
+let layoutFrame = 0;
+let stageWidth = 0;
+let storyTop = 0;
+let headerHeight = 0;
 
 function setMenu(open) {
   header.classList.toggle('open', open);
@@ -86,9 +93,9 @@ for (const link of $$('a[href^="#"]')) {
 }
 window.addEventListener('popstate', () => visit(location.hash, true));
 let currentSection;
-function highlight(id, y) {
+function highlight(id, y, light) {
   header.classList.toggle('solid', y > 24);
-  header.classList.toggle('light', y > 24 && sections[0].getBoundingClientRect().top < header.offsetHeight * 0.6);
+  header.classList.toggle('light', light);
   if (id === currentSection) return;
   currentSection = id;
   navLinks.forEach((link) => {
@@ -107,14 +114,26 @@ let current = 0;
 const slides = $$('.slide-art img');
 const copy = $('.slide-copy');
 const lineBreak = document.createElement('br');
+function revealSlide(slide) {
+  slide.parentElement.hidden = false;
+  slide.loading = 'eager';
+}
 function changeSlide(delta) {
   current = (current + delta + frames.length) % frames.length;
   const [line1, line2, sub] = frames[current];
   hero.classList.remove('enter');
-  slides.forEach((slide, i) => {
-    slide.classList.toggle('active', i === current);
-    slide.setAttribute('aria-hidden', String(i !== current));
-  });
+  const next = slides[current];
+  revealSlide(next);
+  function swap() {
+    if (slides[current] !== next) return;
+    slides.forEach((slide) => {
+      slide.classList.toggle('active', slide === next);
+      slide.setAttribute('aria-hidden', String(slide !== next));
+    });
+  }
+  // Keep the previous shot visible if the swipe beats the network.
+  if (next.complete) swap();
+  else next.addEventListener('load', swap, { once: true });
   $('.current').textContent = '0' + (current + 1);
   $('.track i').style.transform = 'translateX(' + current * 100 + '%)';
   $('.headline').replaceChildren(line1, lineBreak, line2);
@@ -131,6 +150,21 @@ hero.addEventListener('keydown', (event) => {
 });
 slides.slice(1).forEach((el) => el.setAttribute('aria-hidden', 'true'));
 hero.classList.add('enter');
+
+// Let the lead photo paint before competing with the other two slides or WebGL.
+function afterHero() {
+  if (reduce.matches || scrollY > viewport) return;
+  if (cinematic) initScene();
+  if (!navigator.connection?.saveData) {
+    for (const el of slides.slice(1)) revealSlide(el);
+  }
+}
+function warmup() {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(afterHero, { timeout: 700 });
+  else setTimeout(afterHero, 80);
+}
+if (slides[0].complete) warmup();
+else slides[0].addEventListener('load', warmup, { once: true });
 let touch;
 hero.addEventListener(
   'touchstart',
@@ -163,12 +197,22 @@ const specks = Array.from({ length: 115 }, () => ({
 }));
 let dustFrame,
   dustUntil = 0;
+let lastDust = -Infinity;
 let mouseX = 0,
   mouseY = 0;
 function drawDust(now) {
   dustFrame = 0;
+  if (reduce.matches || document.hidden || now >= dustUntil || scrollY > viewport * 0.59) {
+    ctx.clearRect(0, 0, dust.width, dust.height);
+    return;
+  }
+  // The very slow specks don't need a full canvas redraw at 90/120 Hz.
+  if (now - lastDust < 1000 / 60 - 1) {
+    dustFrame = requestAnimationFrame(drawDust);
+    return;
+  }
+  lastDust = now;
   ctx.clearRect(0, 0, dust.width, dust.height);
-  if (reduce.matches || document.hidden || now >= dustUntil || scrollY > innerHeight) return;
   const t = now / 1000;
   const fade = clamp((dustUntil - now) / 1200);
   ctx.fillStyle = '#ffc77b';
@@ -201,26 +245,13 @@ hero.addEventListener('pointermove', (e) => {
 function scrubber(video) {
   let progress = 0;
   let lastFrame = -1;
-  let loading = false;
-  let url;
-
-  // A fully buffered Blob remains seekable on static hosts without Range support.
-  async function prepare() {
-    loading = true;
-    try {
-      const response = await fetch(video.dataset.src);
-      if (!response.ok) throw new Error(response.status);
-      const blob = await response.blob();
-      if (reduce.matches) return;
-      url = URL.createObjectURL(blob);
-      video.preload = 'auto';
-      video.src = url;
-    } catch {
-      // Direct playback is also available for a file:// preview.
-      if (!reduce.matches) video.src = video.dataset.src;
-    } finally {
-      loading = false;
-    }
+  let blobURL;
+  let fallback;
+  // Native byte-range requests can decode the first GOP while later frames load.
+  function prepare() {
+    video.poster = video.dataset.poster;
+    video.preload = 'auto';
+    video.src = mobileVideo.matches ? video.dataset.mobile : video.dataset.src;
   }
   function update() {
     if (reduce.matches || !Number.isFinite(video.duration) || video.seeking) return;
@@ -229,18 +260,44 @@ function scrubber(video) {
     lastFrame = desired;
     video.currentTime = (desired + 0.25) / 24;
   }
-  video.addEventListener('loadeddata', update);
+  // A basic preview server may ignore Range. Chrome then clamps every seek to zero.
+  video.addEventListener('loadeddata', async () => {
+    if (
+      !blobURL &&
+      !fallback &&
+      !reduce.matches &&
+      video.duration > 0 &&
+      (!video.seekable.length || !video.seekable.end(0))
+    ) {
+      const controller = new AbortController();
+      fallback = controller;
+      try {
+        const response = await fetch(video.src, { signal: controller.signal });
+        if (!response.ok) return;
+        const file = await response.blob();
+        if (controller.signal.aborted || reduce.matches) return;
+        blobURL = URL.createObjectURL(file);
+        video.src = blobURL;
+      } catch {
+        // Leave the native poster or the first decoded frame in place.
+      } finally {
+        if (fallback === controller) fallback = null;
+      }
+    } else update();
+  });
+  video.addEventListener('loadedmetadata', update);
   video.addEventListener('seeked', update);
   video.addEventListener('emptied', () => {
-    if (url && !video.hasAttribute('src')) {
-      URL.revokeObjectURL(url);
-      url = null;
-    }
     lastFrame = -1;
+    if (!video.hasAttribute('src')) {
+      fallback?.abort();
+      if (blobURL) URL.revokeObjectURL(blobURL);
+      blobURL = null;
+    }
   });
   return (p) => {
     progress = clamp(p);
-    if (!video.hasAttribute('src') && !loading) prepare();
+    if (!video.hasAttribute('src')) prepare();
     if (video.readyState >= 2) update();
   };
 }
@@ -252,11 +309,15 @@ async function initScene() {
   if (loading || scene) return;
   loading = true;
   try {
-    const { createFlutes } = await import('./assets/flutes/scene.js');
-    if (!reduce.matches) {
-      scene = createFlutes(flutes);
-      schedule();
-    } else loading = false;
+    const { createFlutes } = await import('./assets/flutes/scene.js?v=3');
+    const ready = await createFlutes(flutes);
+    if (reduce.matches) {
+      ready.dispose();
+      loading = false;
+      return;
+    }
+    scene = ready;
+    schedule();
   } catch {
     flutes.hidden = true;
     // Keep the static render visible on devices without WebGL 2.
@@ -267,7 +328,8 @@ function showShot(shot, opacity, interactive = false) {
   shot.style.opacity = opacity;
   shot.classList.toggle('visible', opacity > 0);
   shot.classList.toggle('interactive', interactive);
-  shot.inert = !interactive;
+  const inert = !interactive;
+  if (shot.inert !== inert) shot.inert = inert;
 }
 function caption(el, amount, y) {
   el.style.opacity = amount;
@@ -289,20 +351,21 @@ function animateStory(t) {
     heroFoot.style.opacity = 1 - smooth(0, 0.19, t);
     heroArt.style.transform = 'scale(' + (1 + t * t * 1.38) + ')';
   }
-  if (t < 2.55) initScene();
+  if (t > 0 && t < 2.55) initScene();
   if (t >= 0.26 && t <= 2.55) {
     const p = clamp((t - 0.55) / 1.91);
-    if (scene) scene.render(p);
+    if (scene) scene.render(p, stageWidth, viewport);
     const intro = smooth(0.4, 0.72, t);
     const outro = smooth(1.36, 1.7, t);
     caption(layerIntro, intro * (1 - outro), 38 * (1 - intro - outro));
   }
-  if (t > 0.48 && t < 4.68) rollers((t - 2.25) / 2.06);
+  if (t > 0.08 && t < 4.48) rollers((t - 2.25) / 2.06);
   if (t > 2.1 && t < 4.7) {
     machineArt.style.setProperty('--shade', Math.sqrt(showControls));
     caption(machineCopy, showControls, 48 * (1 - showControls));
   }
-  if (t > 2.68) carton((t - 4.45) / 1.45);
+  // Don't compete for bandwidth during the rollers' close-up or after a jump to Products.
+  if (t > 3.55 && t < 6.75) carton((t - 4.45) / 1.45);
   if (t > 4) {
     const progress = smooth(4.31, 4.72, t) * (1 - smooth(5.03, 5.42, t));
     caption(foldCopy, progress, 22 * (1 - progress));
@@ -316,51 +379,54 @@ function animateInFlow() {
     return (viewport - rect.top) / (viewport + rect.height);
   };
   const layers = progress(material);
+  const press = progress(machine);
+  const box = progress(fold);
   if (layers > -0.4 && layers < 1) {
     initScene();
     if (scene) scene.render(0.83 * smooth(0.14, 0.98, layers));
   }
-  const press = progress(machine);
   if (press > -0.35 && press < 1) rollers(smooth(0.13, 0.92, press));
-  const box = progress(fold);
   if (box > -0.35 && box < 1) carton(smooth(0.15, 0.8, box));
 }
 
 function paint() {
   frame = 0;
   const y = window.scrollY;
-  const t = Math.max(0, (y - story.offsetTop) / viewport);
-  let id = 'top';
+  const t = Math.max(0, (y - storyTop) / viewport);
+  // Finish layout reads before mutating the sticky scenes, particularly on iOS.
+  const height = innerHeight;
+  const productTop = sections[0].getBoundingClientRect().top;
+  const capability = cinematic ? t > 2.4 : machine.getBoundingClientRect().top < height * 0.55;
+  let id = capability ? 'capability' : 'top';
+  if (productTop < height * 0.43) {
+    id = sections[0].id;
+    for (let i = 1; i < sections.length; i++) {
+      if (sections[i].getBoundingClientRect().top < height * 0.43) id = sections[i].id;
+    }
+  }
+  if (height + y >= document.documentElement.scrollHeight - 3) id = 'process';
   if (cinematic) {
     if (t < 7) animateStory(Math.min(6, t));
     else {
-      for (const el of $$('.shot.interactive')) el.inert = true;
+      for (const shot of shots) if (!shot.inert) shot.inert = true;
     }
-    if (t > 2.4) id = 'capability';
-  } else {
-    if (!reduce.matches) animateInFlow();
-    if (machine.getBoundingClientRect().top < innerHeight * 0.55) id = 'capability';
+    sections[0].style.setProperty('--product-scale', 1 - 0.18 * smooth(0, 1, 7 - t));
+  } else if (!reduce.matches) {
+    animateInFlow();
   }
-  for (const section of sections.slice(0, 3)) {
-    if (section.getBoundingClientRect().top < innerHeight * 0.43) id = section.id;
-  }
-  if (innerHeight + y >= document.documentElement.scrollHeight - 3) id = 'process';
-  if (cinematic) {
-    const distance = 7 - t;
-    sections[0].style.setProperty('--product-scale', 1 - 0.18 * smooth(0, 1, distance));
-  }
-  highlight(id, y);
+  highlight(id, y, y > 24 && productTop < headerHeight * 0.6);
 }
 function schedule() {
-  if (!frame) frame = requestAnimationFrame(paint);
+  if (!frame && !layoutFrame) frame = requestAnimationFrame(paint);
 }
 
 const narrow = matchMedia('(max-width: 920px)');
 function layout() {
+  if (frame) cancelAnimationFrame(frame);
   const enable = !reduce.matches && !shortScreen.matches;
   if (cinematic && !enable) {
     sections[0].style.removeProperty('--product-scale');
-    for (const el of $$('.shot')) {
+    for (const el of shots) {
       el.inert = false;
       el.removeAttribute('style');
       el.classList.remove('visible', 'interactive');
@@ -376,6 +442,7 @@ function layout() {
       loading = false;
     }
     for (const video of $$('.story video')) {
+      video.poster = video.dataset.poster;
       if (!video.hasAttribute('src')) continue;
       video.removeAttribute('src');
       video.load();
@@ -385,13 +452,25 @@ function layout() {
   document.documentElement.classList.toggle('cinematic', enable);
   if (!narrow.matches) setMenu(false);
   viewport = cinematic ? stage.offsetHeight : innerHeight;
-  dust.width = Math.max(1, innerWidth);
-  dust.height = Math.max(1, innerHeight);
-  stir();
+  stageWidth = stage.clientWidth;
+  storyTop = story.offsetTop;
+  headerHeight = header.offsetHeight;
+  // A collapsing browser toolbar fires resize events without changing the 100svh stage.
+  if (dust.width !== stageWidth || dust.height !== viewport) {
+    dust.width = Math.max(1, stageWidth);
+    dust.height = Math.max(1, viewport);
+    stir();
+  }
   paint();
 }
 window.addEventListener('scroll', schedule, { passive: true });
-window.addEventListener('resize', layout);
+window.addEventListener('resize', () => {
+  if (layoutFrame) return;
+  layoutFrame = requestAnimationFrame(() => {
+    layoutFrame = 0;
+    layout();
+  });
+});
 reduce.addEventListener('change', layout);
 layout();
 if (location.hash) {
@@ -407,8 +486,21 @@ operations.forEach((operation) => {
       for (const other of operations) if (other !== operation) other.open = false;
     }
     const selected = operations.findIndex((el) => el.open);
-    machineArt.classList.toggle('detail', selected > 0);
-    $$('.machine-art img').forEach((img, i) => img.classList.toggle('active', i + 1 === selected));
+    const next = processImages[selected - 1];
+    function displaySelection() {
+      if (next && !operations[selected].open) return;
+      machineArt.classList.toggle('detail', Boolean(next));
+      processImages.forEach((img) => img.classList.toggle('active', img === next));
+    }
+    if (next) {
+      next.hidden = false;
+      next.loading = 'eager';
+      if (!next.complete) {
+        next.addEventListener('load', displaySelection, { once: true });
+        return;
+      }
+    }
+    displaySelection();
   });
 });
 
@@ -435,6 +527,7 @@ tabs.forEach((tab, i) => {
 const filmDialog = $('#film');
 const film = $('#film video');
 $('.film-open').onclick = () => {
+  if (!film.poster) film.poster = film.dataset.poster;
   filmDialog.showModal();
   film.play().catch(() => {
     /* Standard video controls remain available. */

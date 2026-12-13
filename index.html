@@ -10,9 +10,25 @@
       content="连云港蓝科包装制品有限公司，专注瓦楞纸箱定制与配套包装生产。为工业、出口纺织、食品和冷链运输提供从结构打样到批量交付的包装服务。"
     />
     <link rel="icon" type="image/png" href="assets/collection/icon.png" />
-    <link rel="preload" as="image" href="assets/collection/paper.webp" fetchpriority="high" />
-    <link rel="stylesheet" href="styles.css?v=2" />
-    <script defer src="script.js?v=2"></script>
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href="assets/collection/paper.avif"
+      fetchpriority="high"
+    />
+    <link rel="stylesheet" href="styles.css?v=3" />
+    <script defer src="script.js?v=3"></script>
+    <noscript>
+      <style>
+        .machine-art video {
+          background: url(assets/machine/rollers.webp) 60% center / cover no-repeat;
+        }
+        .fold video {
+          background: url(assets/fold/carton.webp) center / contain no-repeat;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -62,14 +78,35 @@
           <section class="hero shot" aria-label="蓝科包装概览" aria-roledescription="轮播图">
             <div class="hero-visual">
               <div class="slide-art">
-                <img
-                  class="active"
-                  src="assets/collection/paper.webp"
-                  alt="五层瓦楞纸板的分层结构"
-                  fetchpriority="high"
-                />
-                <img src="assets/collection/press.webp" alt="钢辊间输送的瓦楞纸板" fetchpriority="low" />
-                <img src="assets/collection/box.webp" alt="展开箱盖的牛皮纸箱" fetchpriority="low" />
+                <picture>
+                  <source type="image/avif" srcset="assets/collection/paper.avif" />
+                  <img
+                    class="active"
+                    src="assets/collection/paper.webp"
+                    alt="五层瓦楞纸板的分层结构"
+                    fetchpriority="high"
+                  />
+                </picture>
+                <picture hidden>
+                  <source type="image/avif" srcset="assets/collection/press.avif" />
+                  <img
+                    src="assets/collection/press.webp"
+                    alt="钢辊间输送的瓦楞纸板"
+                    loading="lazy"
+                    decoding="async"
+                    fetchpriority="low"
+                  />
+                </picture>
+                <picture hidden>
+                  <source type="image/avif" srcset="assets/collection/box.avif" />
+                  <img
+                    src="assets/collection/box.webp"
+                    alt="展开箱盖的牛皮纸箱"
+                    loading="lazy"
+                    decoding="async"
+                    fetchpriority="low"
+                  />
+                </picture>
               </div>
               <canvas class="dust" aria-hidden="true"></canvas>
             </div>
@@ -111,6 +148,9 @@
           <section class="material shot" id="material" aria-labelledby="paper-heading">
             <img
               class="layer-poster"
+              loading="lazy"
+              decoding="async"
+              fetchpriority="low"
               src="assets/flutes/poster.webp"
               alt="三层平纸与两层波形纸交替粘合的五层瓦楞纸板"
             />
@@ -131,13 +171,32 @@
                 playsinline
                 muted
                 preload="none"
-                poster="assets/machine/rollers.jpg"
+                data-poster="assets/machine/rollers.webp"
+                data-mobile="assets/machine/rollers-mobile.mp4"
                 data-src="assets/machine/rollers-scrub.mp4"
                 aria-label="钢辊转动，将瓦楞纸板送入生产线"
               ></video>
-              <img src="assets/collection/process-1.webp" alt="模切纸板" loading="lazy" />
-              <img src="assets/collection/process-2.webp" alt="沿纸箱接缝涂胶" loading="lazy" />
-              <img src="assets/collection/process-3.webp" alt="分纸机上的分切轮" loading="lazy" />
+              <img
+                decoding="async"
+                hidden
+                src="assets/collection/process-1.webp"
+                alt="模切纸板"
+                loading="lazy"
+              />
+              <img
+                decoding="async"
+                hidden
+                src="assets/collection/process-2.webp"
+                alt="沿纸箱接缝涂胶"
+                loading="lazy"
+              />
+              <img
+                decoding="async"
+                hidden
+                src="assets/collection/process-3.webp"
+                alt="分纸机上的分切轮"
+                loading="lazy"
+              />
             </div>
             <div class="machine-copy">
               <h2 id="machine-heading">从纸板，到纸箱。</h2>
@@ -166,7 +225,8 @@
               playsinline
               muted
               preload="none"
-              poster="assets/fold/carton.jpg"
+              data-poster="assets/fold/carton.webp"
+              data-mobile="assets/fold/carton-mobile.mp4"
               data-src="assets/fold/carton.mp4"
               aria-label="蓝科纸箱沿压线展开，底盖和顶盖依次合拢"
             ></video>
@@ -244,7 +304,14 @@
       </section>
 
       <section class="about section" id="about" aria-labelledby="about-heading">
-        <img src="assets/factory-building.jpg" alt="厂房与装卸月台" loading="lazy" />
+        <img
+          src="assets/factory-building.jpg"
+          srcset="assets/collection/factory.webp 1440w, assets/factory-building.jpg 1727w"
+          sizes="(max-width: 760px) 100vw, 80vw"
+          decoding="async"
+          alt="厂房与装卸月台"
+          loading="lazy"
+        />
         <div>
           <h2 id="about-heading">关于蓝科</h2>
           <p>
@@ -369,7 +436,7 @@
           target="_blank"
           rel="noopener noreferrer"
         >
-          <img src="assets/gongan-beian.png" alt="" />
+          <img loading="lazy" src="assets/gongan-beian.png" alt="" />
           苏公网安备32070502011378号
         </a>
       </div>
@@ -382,9 +449,14 @@
         controls
         playsinline
         preload="none"
-        poster="assets/flutes/poster.webp"
+        data-poster="assets/flutes/poster.webp"
         aria-label="从五层纸板合拢到钢辊输送，再到折叠成箱的三维动画"
       >
+        <source
+          media="(max-width: 760px), (max-height: 540px) and (max-width: 960px)"
+          src="assets/collection/lanke-mobile.mp4"
+          type="video/mp4"
+        />
         <source src="assets/collection/lanke.mp4" type="video/mp4" />
         <track kind="captions" src="assets/collection/lanke.vtt" srclang="zh" label="简体中文" />
       </video>
@@ -393,7 +465,7 @@
       <button class="close circle" aria-label="关闭" autofocus>
         <svg aria-hidden="true"><use href="#close" /></svg>
       </button>
-      <img src="assets/collection/process-4.webp" alt="瓦楞纸板切面" loading="lazy" />
+      <img decoding="async" src="assets/collection/process-4.webp" alt="瓦楞纸板切面" loading="lazy" />
       <div>
         <h2 id="quality-heading">质量标准</h2>
         <h3>质量手册</h3>
@@ -408,7 +480,7 @@
       <button class="close circle" aria-label="关闭" autofocus>
         <svg aria-hidden="true"><use href="#close" /></svg>
       </button>
-      <img src="assets/product-box-showcase.jpg" alt="多种箱型与配套内衬" loading="lazy" />
+      <img src="assets/collection/samples.webp" decoding="async" alt="多种箱型与配套内衬" loading="lazy" />
       <div>
         <h2 id="partner-heading">合作案例</h2>
         <h3>工业材料</h3>
