@@ -1,379 +1,425 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>连云港蓝科包装制品有限公司 | 专业瓦楞纸箱生产厂家</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <title>蓝科包装 · 瓦楞纸箱定制与配套包装｜连云港蓝科包装制品有限公司</title>
     <meta
       name="description"
-      content="连云港蓝科包装制品有限公司成立于2021年10月，是一家以瓦楞纸板为主要原料，生产各种规格、品质、尺寸瓦楞纸箱及配套包装的专业生产企业。"
+      content="连云港蓝科包装制品有限公司，专注瓦楞纸箱定制与配套包装生产。为工业、出口纺织、食品和冷链运输提供从结构打样到批量交付的包装服务。"
     />
-    <link rel="icon" type="image/png" href="assets/lanke-logo-mark.png?v=20260701b" />
-    <link rel="stylesheet" href="styles.css?v=20260701c" />
+    <link rel="icon" type="image/png" href="assets/collection/icon.png" />
+    <link rel="preload" as="image" href="assets/collection/paper.webp" fetchpriority="high" />
+    <link rel="stylesheet" href="styles.css?v=2" />
+    <script defer src="script.js?v=2"></script>
   </head>
   <body>
-    <a class="skip-link" href="#about">跳转到主要内容</a>
-    <header class="site-header" data-header>
-      <a class="brand" href="#top" aria-label="连云港蓝科包装制品有限公司首页">
-        <img class="brand-logo" src="assets/lanke-logo-mark.png?v=20260701b" alt="" />
-        <span class="brand-name">连云港蓝科包装制品有限公司</span>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="mark" viewBox="0 0 40 32">
+        <path fill="currentColor" stroke="none" d="M5 1h9l-3.8 23H23l-1.3 7H0zm23 0h12L23 16l13 15H25L12 16z" />
+      </symbol>
+      <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" /></symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 2v20m-7-7 7 7 7-7" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M6.5 4.7v14.6a1 1 0 0 0 1.52.85l12-7.3a1 1 0 0 0 0-1.7l-12-7.3a1 1 0 0 0-1.52.85"
+        />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" /></symbol>
+    </svg>
+    <a class="skip" href="#solutions">跳至包装方案</a>
+    <header class="header">
+      <a class="brand" href="#top" aria-label="蓝科包装首页">
+        <svg aria-hidden="true"><use href="#mark" /></svg>
+        蓝科包装
       </a>
-
-      <button class="nav-toggle" type="button" aria-label="打开导航" aria-expanded="false" data-nav-toggle>
-        <span></span>
-        <span></span>
-      </button>
-
-      <nav class="site-nav" aria-label="主导航" data-nav>
-        <a href="#about">关于蓝科</a>
-        <a href="#capability">生产设备</a>
+      <nav aria-label="主导航" id="nav">
+        <a href="#top" aria-current="location">概览</a>
+        <a href="#capability">生产工艺</a>
         <a href="#solutions">包装方案</a>
-        <a href="#quality">质量标准</a>
+        <a href="#about">关于蓝科</a>
         <a href="#process">服务流程</a>
-        <a class="nav-cta" href="#contact">联系我们</a>
       </nav>
+      <a class="contact-link" href="#contact">
+        联系我们
+        <svg aria-hidden="true"><use href="#diagonal" /></svg>
+      </a>
+      <button class="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">
+        <i></i>
+        <i></i>
+      </button>
     </header>
 
-    <main id="top">
-      <section class="hero section-pad" aria-labelledby="hero-title">
-        <div class="hero-bg" aria-hidden="true"></div>
-        <div class="container hero-content">
-          <div class="hero-copy" data-reveal>
-            <p class="hero-eyebrow">Modern corrugated packaging manufacturer</p>
-            <h1 id="hero-title"><span>专业瓦楞纸箱</span><span>生产厂家</span></h1>
-            <p class="hero-subtitle">纸箱生产 · 配套包装 · 稳定交付</p>
-            <p class="hero-text">
-              连云港蓝科包装制品有限公司成立于2021年10月，以各种瓦楞纸板为主要原料，生产多规格、多品质、多尺寸瓦楞纸箱及配套包装，服务工业、纺织、食品、冷链等包装场景。
-            </p>
-            <div class="hero-actions">
-              <a class="button primary" href="#contact">联系我们</a>
-              <a class="button secondary" href="#solutions">查看包装方案</a>
+    <main>
+      <h1 class="sr-only">蓝科包装 · 瓦楞纸箱定制与配套包装生产</h1>
+      <div class="story" id="top">
+        <div class="stage">
+          <section class="hero shot" aria-label="蓝科包装概览" aria-roledescription="轮播图">
+            <div class="hero-visual">
+              <div class="slide-art">
+                <img
+                  class="active"
+                  src="assets/collection/paper.webp"
+                  alt="五层瓦楞纸板的分层结构"
+                  fetchpriority="high"
+                />
+                <img src="assets/collection/press.webp" alt="钢辊间输送的瓦楞纸板" fetchpriority="low" />
+                <img src="assets/collection/box.webp" alt="展开箱盖的牛皮纸箱" fetchpriority="low" />
+              </div>
+              <canvas class="dust" aria-hidden="true"></canvas>
             </div>
-            <dl class="hero-metrics" aria-label="蓝科包装核心能力">
-              <div>
-                <dt>生产设备</dt>
-                <dd>十余台</dd>
+            <div class="hero-copy">
+              <div class="slide-copy" aria-live="polite" aria-atomic="true">
+                <h2 class="headline">
+                  一纸成箱，
+                  <br />
+                  层层守护。
+                </h2>
+                <p>专注瓦楞纸箱定制与配套包装生产</p>
               </div>
-              <div>
-                <dt>服务场景</dt>
-                <dd>工业 / 食品 / 冷链</dd>
-              </div>
-              <div>
-                <dt>合作模式</dt>
-                <dd>打样到量产</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-      </section>
-
-      <section class="about section-pad" id="about" aria-labelledby="about-title">
-        <div class="container split-layout">
-          <div class="section-copy" data-reveal>
-            <p class="section-label">ABOUT LANKE</p>
-            <h2 id="about-title" class="about-title">
-              <span>连云港蓝科</span>
-              <span>包装制品有限公司</span>
-            </h2>
-            <p>
-              蓝科包装制品是一家瓦楞纸箱及配套包装专业生产企业，拥有完整的纸箱生产线及一系列完善的后道生产设备，可围绕客户产品尺寸、承重、仓储、运输和自动化打包需求，提供规格确认、结构适配、生产加工与交付配合。
-            </p>
-            <p>
-              公司坚持以诚信为根本、以客户为中心、以质量为生命的经营理念，重质量、重信誉，努力让客户在包装采购和使用过程中省事、省时、省力、省心、省金。
-            </p>
-            <dl class="profile-facts" aria-label="公司概况">
-              <div>
-                <dt>成立时间</dt>
-                <dd>2021年10月</dd>
-              </div>
-              <div>
-                <dt>年销售额</dt>
-                <dd><span class="count-up" data-count="500">0</span><span>万</span></dd>
-              </div>
-              <div>
-                <dt>现有职工</dt>
-                <dd><span class="count-up" data-count="9">0</span><span>人</span></dd>
-              </div>
-              <div>
-                <dt>管理人员</dt>
-                <dd><span class="count-up" data-count="3">0</span><span>人</span></dd>
-              </div>
-            </dl>
-          </div>
-          <figure class="image-frame about-image" data-reveal>
-            <img src="assets/facility-exterior.jpg" alt="现代化包装企业厂房外观与装卸月台" />
-          </figure>
-        </div>
-      </section>
-
-      <section class="capability section-pad" id="capability" aria-labelledby="capability-title">
-        <div class="container capability-layout">
-          <div class="section-copy" data-reveal>
-            <p class="section-label">PRODUCTION CAPABILITY</p>
-            <h2 id="capability-title">完整生产线与后道加工能力</h2>
-            <p>
-              公司配备十余台专业纸箱生产及后道加工设备，覆盖开槽、模切、打钉、粘胶、分纸等关键工序，能够配合常规纸箱、异形箱、食品级专用箱及防潮箱等不同需求。
-            </p>
-          </div>
-          <div class="capability-stack">
-            <figure class="image-frame capability-image" data-reveal>
-              <img src="assets/corrugator-line.jpg" alt="瓦楞纸板生产线与纸箱成品" />
-            </figure>
-            <div class="equipment-panel card-grid" aria-label="主要生产设备" data-reveal>
-              <article>
-                <span>01</span>
-                <h3>开槽与印刷</h3>
-                <p>四色高速水墨开槽圆模机，适配纸箱成型及印刷需求。</p>
-              </article>
-              <article>
-                <span>02</span>
-                <h3>模切成型</h3>
-                <p>高速平压平模切机、高速圆压圆模切机，支持异形结构加工。</p>
-              </article>
-              <article>
-                <span>03</span>
-                <h3>钉箱与粘箱</h3>
-                <p>全自动打钉机、半自动打钉机、全自动高速粘胶机，保障后道效率。</p>
-              </article>
-              <article>
-                <span>04</span>
-                <h3>分纸与配套</h3>
-                <p>分纸机及配套设备协同生产，满足不同规格瓦楞纸箱加工。</p>
-              </article>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="quality-strip" id="quality" aria-labelledby="quality-title">
-        <div class="container">
-          <div class="section-heading centered quality-heading" data-reveal>
-            <p class="section-label">QUALITY MANAGEMENT</p>
-            <h2 id="quality-title">以标准规范质量管理</h2>
-            <p>以质量手册要求和相关标准规范企业质量管理行为，重质量、重信誉。</p>
-          </div>
-          <div class="pillars card-grid" data-reveal>
-            <article class="pillar">
-              <svg viewBox="0 0 48 48" aria-hidden="true">
-                <path d="M24 5 40 11v11c0 10.5-6.2 17.1-16 21-9.8-3.9-16-10.5-16-21V11L24 5Z" />
-                <path d="m16 24 5.2 5.2L32.5 18" />
-              </svg>
-              <h3>质量手册要求</h3>
-              <p>以内部质量手册规范生产与管理流程，保障纸箱批量稳定。</p>
-            </article>
-            <article class="pillar">
-              <svg viewBox="0 0 48 48" aria-hidden="true">
-                <circle cx="24" cy="24" r="17" />
-                <path d="M24 13v12l8 4" />
-              </svg>
-              <h3>GB6544-2008</h3>
-              <p>参照瓦楞纸板相关标准要求，关注纸板品质和结构强度。</p>
-            </article>
-            <article class="pillar">
-              <svg viewBox="0 0 48 48" aria-hidden="true">
-                <path d="m18 29 5 5c2 2 5.1 2 7.1 0L42 22.1c1.6-1.6 1.6-4.2 0-5.8l-2.3-2.3c-1.6-1.6-4.2-1.6-5.8 0L28 19.9" />
-                <path d="m30 29-7.9-7.9c-1.6-1.6-4.2-1.6-5.8 0L6 31.4" />
-                <path d="m8 18 6-6 8 8" />
-              </svg>
-              <h3>SN/T0262-93</h3>
-              <p>结合出口及包装应用标准，服务纺织、食品、工业等场景。</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="solutions section-pad" id="solutions" aria-labelledby="solutions-title">
-        <div class="container">
-          <div class="section-heading centered" data-reveal>
-            <p class="section-label">PACKAGING SOLUTIONS</p>
-            <h2 id="solutions-title">产品与包装解决方案</h2>
-            <p>多种结构与材质选择，满足不同行业与场景的包装需求。</p>
-          </div>
-
-          <div class="solution-showcase">
-            <figure class="image-frame solution-image" data-reveal>
-              <img src="assets/product-box-showcase.jpg" alt="多种瓦楞纸箱、隔板纸箱、托盘纸箱与成品包装" />
-            </figure>
-            <div class="solution-list card-grid" aria-label="主营纸箱包装方案" data-reveal>
-              <article>
-                <span>01</span>
-                <h3>各类瓦楞纸箱定制</h3>
-                <p>以瓦楞纸板为主要原料，按规格、品质、尺寸和承重要求生产。</p>
-              </article>
-              <article>
-                <span>02</span>
-                <h3>出口纺织类使用箱</h3>
-                <p>服务出口纺织、毛毯等产品包装，兼顾外观、堆叠与运输防护。</p>
-              </article>
-              <article>
-                <span>03</span>
-                <h3>自动打包异形箱</h3>
-                <p>适配玻璃、包装加工等自动化打包场景，支持异形结构配合。</p>
-              </article>
-              <article>
-                <span>04</span>
-                <h3>食品级专用箱</h3>
-                <p>面向紫菜、食品等包装需求，关注清洁、规范和批量使用。</p>
-              </article>
-              <article>
-                <span>05</span>
-                <h3>海鲜防潮箱</h3>
-                <p>适用于进出冷库的海鲜包装，可按需求进行防潮处理。</p>
-              </article>
-              <article>
-                <span>06</span>
-                <h3>企业配套包装</h3>
-                <p>围绕长期供货、补货和配套包装，提供更省事的合作服务。</p>
-              </article>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="partners section-pad" aria-labelledby="partners-title">
-        <div class="container partners-layout">
-          <div class="section-copy" data-reveal>
-            <p class="section-label">APPLICATION CASES</p>
-            <h2 id="partners-title">覆盖多行业合作应用</h2>
-            <p>
-              蓝科包装制品已服务碳纤维、纺织出口、玻璃、紫菜食品、海鲜冷链等不同包装需求，能够根据产品属性和使用环境，匹配更合适的纸箱结构与工艺。
-            </p>
-          </div>
-          <div class="partner-list card-grid" aria-label="合作伙伴与应用场景" data-reveal>
-            <article>
-              <h3>工业材料包装</h3>
-              <p>中复神鹰碳纤维股份有限公司等工业客户包装配套。</p>
-            </article>
-            <article>
-              <h3>出口纺织包装</h3>
-              <p>金典纺织、飞雁毛毯等出口纺织类使用箱。</p>
-            </article>
-            <article>
-              <h3>异形与自动化打包</h3>
-              <p>永旺玻璃厂、富强包装等全自动打包异形箱。</p>
-            </article>
-            <article>
-              <h3>食品与冷链包装</h3>
-              <p>紫菜食品级专用箱、新爱食品海鲜防潮箱等场景。</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="service section-pad" id="process" aria-labelledby="process-title">
-        <div class="container">
-          <div class="section-heading centered" data-reveal>
-            <p class="section-label">SERVICE PROCESS</p>
-            <h2 id="process-title">服务流程</h2>
-            <p>标准化服务流程，确保项目沟通清晰、打样确认准确、批量交付稳定。</p>
-          </div>
-
-          <ol class="timeline" data-timeline data-reveal>
-            <li>
-              <span>01</span>
-              <h3>需求沟通</h3>
-              <p>了解产品尺寸、重量、用途与发货场景。</p>
-            </li>
-            <li>
-              <span>02</span>
-              <h3>规格与工艺确认</h3>
-              <p>确认材质、尺寸、结构、印刷、打钉或粘胶方式。</p>
-            </li>
-            <li>
-              <span>03</span>
-              <h3>设计打样</h3>
-              <p>按需进行结构设计、印刷确认与样品打样。</p>
-            </li>
-            <li>
-              <span>04</span>
-              <h3>批量生产</h3>
-              <p>安排开槽、模切、打钉、粘胶、分纸等生产工序。</p>
-            </li>
-            <li>
-              <span>05</span>
-              <h3>配送交付</h3>
-              <p>完成验收与交付，支持长期供货配合。</p>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="contact" id="contact" aria-labelledby="contact-title">
-        <div class="contact-bg" aria-hidden="true"></div>
-        <div class="container contact-content" data-reveal>
-          <div>
-            <h2 id="contact-title">瓦楞纸箱需求，找蓝科包装制品</h2>
-            <p>如需瓦楞纸箱、异形箱、食品级专用箱、防潮箱或长期配套包装合作，欢迎联系我们沟通规格、工艺和交期。</p>
-          </div>
-          <address class="contact-card" aria-label="联系方式">
-            <a class="contact-item" href="tel:15161306333">
-              <span class="contact-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="M7.4 4.8 9.2 4c.8-.3 1.7 0 2.1.8l1 2c.3.7.2 1.5-.4 2l-.9.8a11.7 11.7 0 0 0 3.4 3.4l.8-.9c.5-.6 1.3-.7 2-.4l2 1c.8.4 1.1 1.3.8 2.1l-.8 1.8c-.4.8-1.2 1.3-2.1 1.2C10.9 17.1 6.9 13.1 6.2 6.9c-.1-.9.4-1.7 1.2-2.1Z" />
-                </svg>
-              </span>
-              <span class="contact-meta">
-                <span class="contact-label">电话</span>
-                <span class="contact-value">
-                  <span>15161306333</span>
-                  <span class="contact-note">点击可拨打</span>
+              <button class="film-open" aria-haspopup="dialog">
+                <span class="circle">
+                  <svg aria-hidden="true"><use href="#play" /></svg>
                 </span>
-              </span>
-            </a>
-            <div class="contact-item">
-              <span class="contact-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="M10.8 7.1c-4 0-7.2 2.5-7.2 5.5 0 1.7 1 3.2 2.7 4.2l-.4 2 2.4-1.2c.8.2 1.6.4 2.5.4 4 0 7.2-2.5 7.2-5.4s-3.2-5.5-7.2-5.5Z" />
-                  <path d="M14.4 5.1c3.4.5 6 2.7 6 5.3 0 1.3-.6 2.5-1.7 3.5l.3 1.7-2-1" />
-                  <path d="M8.2 12h.1M13 12h.1" />
-                </svg>
-              </span>
-              <span class="contact-meta">
-                <span class="contact-label">微信</span>
-                <span class="contact-value">15161306333（同号）</span>
-              </span>
+                观看工艺短片
+              </button>
             </div>
-            <div class="contact-item">
-              <span class="contact-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="M12 21s6-5.1 6-10.2A6 6 0 0 0 6 10.8C6 15.9 12 21 12 21Z" />
-                  <path d="M12 13.1a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" />
-                </svg>
-              </span>
-              <span class="contact-meta">
-                <span class="contact-label">地址</span>
-                <span class="contact-value">连云港市张湾四营工业园</span>
-              </span>
+            <div class="hero-foot">
+              <a href="#material" class="scroll-cue">
+                <svg aria-hidden="true"><use href="#arrow" /></svg>
+                向下滚动
+              </a>
+              <div class="pager">
+                <span class="current">01</span>
+                <span class="track"><i></i></span>
+                <span>03</span>
+                <button class="circle prev" aria-label="上一张">
+                  <svg aria-hidden="true"><use href="#next" /></svg>
+                </button>
+                <button class="circle next" aria-label="下一张">
+                  <svg aria-hidden="true"><use href="#next" /></svg>
+                </button>
+              </div>
             </div>
-          </address>
-        </div>
-      </section>
-    </main>
+          </section>
 
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <div class="footer-brand">
-          <img class="brand-logo" src="assets/lanke-logo-mark.png?v=20260701b" alt="" />
-          <span>连云港蓝科包装制品有限公司</span>
-        </div>
-        <div class="footer-legal">
-          <p>© 2026 连云港蓝科包装制品有限公司。专注瓦楞纸箱及配套包装生产服务。</p>
-          <div class="footer-records" aria-label="网站备案信息">
-            <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">苏ICP备2026044032号</a>
-            <a
-              class="gongan-record"
-              href="https://beian.mps.gov.cn/#/query/webSearch?code=32070502011378"
-              rel="noreferrer"
-              target="_blank"
-            >
-              <img src="assets/gongan-beian.png" alt="" />
-              <span>苏公网安备32070502011378号</span>
-            </a>
-          </div>
+          <section class="material shot" id="material" aria-labelledby="paper-heading">
+            <img
+              class="layer-poster"
+              src="assets/flutes/poster.webp"
+              alt="三层平纸与两层波形纸交替粘合的五层瓦楞纸板"
+            />
+            <canvas id="flutes" aria-hidden="true"></canvas>
+            <div class="layer-intro">
+              <h2 id="paper-heading">强度，藏在起伏之间。</h2>
+              <p>
+                以五层纸板为例，两层波形瓦楞撑起三层平纸，
+                <br class="mobile" />
+                为箱体提供支撑和缓冲。
+              </p>
+            </div>
+          </section>
+
+          <section class="machine shot" id="capability" aria-labelledby="machine-heading">
+            <div class="machine-art" aria-hidden="true">
+              <video
+                playsinline
+                muted
+                preload="none"
+                poster="assets/machine/rollers.jpg"
+                data-src="assets/machine/rollers-scrub.mp4"
+                aria-label="钢辊转动，将瓦楞纸板送入生产线"
+              ></video>
+              <img src="assets/collection/process-1.webp" alt="模切纸板" loading="lazy" />
+              <img src="assets/collection/process-2.webp" alt="沿纸箱接缝涂胶" loading="lazy" />
+              <img src="assets/collection/process-3.webp" alt="分纸机上的分切轮" loading="lazy" />
+            </div>
+            <div class="machine-copy">
+              <h2 id="machine-heading">从纸板，到纸箱。</h2>
+              <div class="operations">
+                <details name="operation" open>
+                  <summary>开槽与印刷</summary>
+                  <p>四色高速水墨开槽圆模机在纸板上印制图文，并按箱体尺寸开槽、压线，预留折叠位置。</p>
+                </details>
+                <details name="operation">
+                  <summary>模切成型</summary>
+                  <p>平压平和圆压圆模切机沿刀模切出轮廓。提手孔、插舌和异形边角，都在这一步成型。</p>
+                </details>
+                <details name="operation">
+                  <summary>钉箱与粘箱</summary>
+                  <p>根据承重与外观要求，选用全自动或半自动打钉机加固接缝，也可用全自动高速粘胶机粘合。</p>
+                </details>
+                <details name="operation">
+                  <summary>分纸与配套</summary>
+                  <p>按订单规格分切纸板，制作隔板和垫板，与外箱配套，减少产品在运输中的碰撞。</p>
+                </details>
+              </div>
+            </div>
+          </section>
+          <section class="fold shot" aria-label="纸箱成型演示">
+            <video
+              playsinline
+              muted
+              preload="none"
+              poster="assets/fold/carton.jpg"
+              data-src="assets/fold/carton.mp4"
+              aria-label="蓝科纸箱沿压线展开，底盖和顶盖依次合拢"
+            ></video>
+            <div class="fold-copy"><h2>沿线折起，严丝合缝。</h2></div>
+          </section>
         </div>
       </div>
-    </footer>
 
-    <script src="script.js?v=20260630a"></script>
+      <section class="solutions section" id="solutions" aria-labelledby="solutions-heading">
+        <h2 id="solutions-heading">
+          为不同的产品，
+          <br />
+          量身做箱。
+        </h2>
+        <div class="product-nav" role="tablist" aria-label="选择包装方案">
+          <button role="tab" id="tab0" aria-selected="true" aria-controls="product0">瓦楞纸箱</button>
+          <button role="tab" id="tab1" aria-selected="false" aria-controls="product1" tabindex="-1">
+            出口纺织箱
+          </button>
+          <button role="tab" id="tab2" aria-selected="false" aria-controls="product2" tabindex="-1">异形箱</button>
+          <button role="tab" id="tab3" aria-selected="false" aria-controls="product3" tabindex="-1">食品箱</button>
+          <button role="tab" id="tab4" aria-selected="false" aria-controls="product4" tabindex="-1">防潮箱</button>
+          <button role="tab" id="tab5" aria-selected="false" aria-controls="product5" tabindex="-1">
+            配套包装
+          </button>
+        </div>
+        <div class="products">
+          <div role="tabpanel" id="product0" aria-labelledby="tab0">
+            <img loading="lazy" src="assets/collection/product-0.webp" alt="不同尺寸的开口与封口瓦楞纸箱" />
+            <div>
+              <h3>定制瓦楞纸箱</h3>
+              <p>从产品尺寸、重量和堆码方式出发，选择纸板材质与箱体结构，适配不同规格的工业品和日用品。</p>
+            </div>
+          </div>
+          <div role="tabpanel" id="product1" aria-labelledby="tab1" hidden>
+            <img loading="lazy" src="assets/collection/product-1.webp" alt="装有毛毯的长方形出口纸箱" />
+            <div>
+              <h3>出口纺织箱</h3>
+              <p>按毛毯和纺织品折叠后的尺寸确定箱规，兼顾装柜空间、堆叠稳定性和长途运输防护。</p>
+            </div>
+          </div>
+          <div role="tabpanel" id="product2" aria-labelledby="tab2" hidden>
+            <img loading="lazy" src="assets/collection/product-2.webp" alt="带有插舌和卡扣的一体成型纸盒" />
+            <div>
+              <h3>自动打包异形箱</h3>
+              <p>按产品轮廓和打包设备的动作设计插舌、折线和开口，适用于玻璃制品等自动化包装场景。</p>
+            </div>
+          </div>
+          <div role="tabpanel" id="product3" aria-labelledby="tab3" hidden>
+            <img loading="lazy" src="assets/collection/product-3.webp" alt="内部分隔，整齐码放紫菜小包装的纸盒" />
+            <div>
+              <h3>食品专用箱</h3>
+              <p>为紫菜等独立包装食品定制外箱，按小包装的数量安排分隔和摆放，方便装箱与周转。</p>
+            </div>
+          </div>
+          <div role="tabpanel" id="product4" aria-labelledby="tab4" hidden>
+            <img loading="lazy" src="assets/collection/product-4.webp" alt="水珠停留在海鲜防潮箱表面" />
+            <div>
+              <h3>海鲜防潮箱</h3>
+              <p>针对海鲜进出冷库时的温湿度变化，按需对纸板做防潮处理，减少受潮对箱体支撑力的影响。</p>
+            </div>
+          </div>
+          <div role="tabpanel" id="product5" aria-labelledby="tab5" hidden>
+            <img loading="lazy" src="assets/collection/product-5.webp" alt="纸箱内的隔板、插片及垫板" />
+            <div>
+              <h3>企业配套包装</h3>
+              <p>按产品间距配齐纸隔板与内衬。外箱和内件一同打样，确认规格后可按生产计划分批补货。</p>
+            </div>
+          </div>
+        </div>
+        <a class="inline-link" href="#contact">
+          咨询定制方案
+          <svg aria-hidden="true"><use href="#diagonal" /></svg>
+        </a>
+      </section>
+
+      <section class="about section" id="about" aria-labelledby="about-heading">
+        <img src="assets/factory-building.jpg" alt="厂房与装卸月台" loading="lazy" />
+        <div>
+          <h2 id="about-heading">关于蓝科</h2>
+          <p>
+            连云港蓝科包装制品有限公司成立于 2021 年 10
+            月，拥有十余台纸箱生产与后道加工设备。从结构打样到批量交付，为工业、纺织、食品和冷链客户定制瓦楞纸箱及配套包装。
+          </p>
+          <dl>
+            <div>
+              <dt>成立年份</dt>
+              <dd>
+                <span>2021</span>
+                年
+              </dd>
+            </div>
+            <div>
+              <dt>年销售额</dt>
+              <dd>
+                <span>500</span>
+                万
+              </dd>
+            </div>
+            <div>
+              <dt>现有职工</dt>
+              <dd>
+                <span>9</span>
+                人
+              </dd>
+            </div>
+            <div>
+              <dt>管理人员</dt>
+              <dd>
+                <span>3</span>
+                人
+              </dd>
+            </div>
+          </dl>
+          <div class="more">
+            <button data-dialog="quality">
+              质量标准
+              <svg aria-hidden="true"><use href="#plus" /></svg>
+            </button>
+            <button data-dialog="partners">
+              合作案例
+              <svg aria-hidden="true"><use href="#plus" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="service section" id="process" aria-labelledby="service-heading">
+        <h2 id="service-heading">服务流程</h2>
+        <ol>
+          <li>
+            <h3>需求沟通</h3>
+            <p>了解产品尺寸、重量、用途和运输环境。</p>
+          </li>
+          <li>
+            <h3>规格确认</h3>
+            <p>商定纸板材质、箱型、印刷和接合工艺。</p>
+          </li>
+          <li>
+            <h3>设计打样</h3>
+            <p>制作样箱，试装产品并核对印刷图文。</p>
+          </li>
+          <li>
+            <h3>批量生产</h3>
+            <p>按确认的样箱安排开槽、模切与成型。</p>
+          </li>
+          <li>
+            <h3>配送交付</h3>
+            <p>验收后配送，可按计划长期供货、补货。</p>
+          </li>
+        </ol>
+      </section>
+    </main>
+    <footer id="contact" class="section">
+      <address>
+        <a class="brand" href="#top">
+          <svg aria-hidden="true"><use href="#mark" /></svg>
+          蓝科包装
+        </a>
+        <a href="tel:15161306333">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 3h4l2 5-2.5 2.4a15 15 0 0 0 6.1 6.1L16 14l5 2v4c0 1-1 1.6-2 1.5C10 20 4 14 2.5 5 2.4 4 3 3 4 3Z"
+            />
+          </svg>
+          <span>
+            <small>联系电话</small>
+            151 6130 6333
+          </span>
+        </a>
+        <button class="wechat" aria-label="复制微信号 15161306333">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="8" y="8" width="13" height="13" rx="3" />
+            <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2" />
+          </svg>
+          <span>
+            <small aria-live="polite">复制微信号</small>
+            15161306333
+          </span>
+        </button>
+        <span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="2.75" />
+          </svg>
+          <span>
+            <small>公司地址</small>
+            连云港市张湾四营工业园
+          </span>
+        </span>
+        <a href="#top" class="circle up" aria-label="返回顶部">
+          <svg aria-hidden="true"><use href="#arrow" /></svg>
+        </a>
+      </address>
+      <div class="legal">
+        <span>© 2026 连云港蓝科包装制品有限公司</span>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">苏ICP备2026044032号</a>
+        <a
+          href="https://beian.mps.gov.cn/#/query/webSearch?code=32070502011378"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img src="assets/gongan-beian.png" alt="" />
+          苏公网安备32070502011378号
+        </a>
+      </div>
+    </footer>
+    <dialog id="film" aria-label="蓝科包装工艺短片">
+      <button class="close circle" aria-label="关闭短片" autofocus>
+        <svg aria-hidden="true"><use href="#close" /></svg>
+      </button>
+      <video
+        controls
+        playsinline
+        preload="none"
+        poster="assets/flutes/poster.webp"
+        aria-label="从五层纸板合拢到钢辊输送，再到折叠成箱的三维动画"
+      >
+        <source src="assets/collection/lanke.mp4" type="video/mp4" />
+        <track kind="captions" src="assets/collection/lanke.vtt" srclang="zh" label="简体中文" />
+      </video>
+    </dialog>
+    <dialog class="info" id="quality" aria-labelledby="quality-heading">
+      <button class="close circle" aria-label="关闭" autofocus>
+        <svg aria-hidden="true"><use href="#close" /></svg>
+      </button>
+      <img src="assets/collection/process-4.webp" alt="瓦楞纸板切面" loading="lazy" />
+      <div>
+        <h2 id="quality-heading">质量标准</h2>
+        <h3>质量手册</h3>
+        <p>按内部质量手册规范生产流程与批量交付管理。</p>
+        <h3>GB 6544-2008</h3>
+        <p>参照瓦楞纸板相关标准，关注纸板品质和结构强度。</p>
+        <h3>SN/T 0262-93</h3>
+        <p>结合出口运输包装要求，为纺织、食品和工业品客户选配纸箱。</p>
+      </div>
+    </dialog>
+    <dialog class="info" id="partners" aria-labelledby="partner-heading">
+      <button class="close circle" aria-label="关闭" autofocus>
+        <svg aria-hidden="true"><use href="#close" /></svg>
+      </button>
+      <img src="assets/product-box-showcase.jpg" alt="多种箱型与配套内衬" loading="lazy" />
+      <div>
+        <h2 id="partner-heading">合作案例</h2>
+        <h3>工业材料</h3>
+        <p>中复神鹰碳纤维股份有限公司等工业客户的配套包装。</p>
+        <h3>出口纺织</h3>
+        <p>金典纺织、飞雁毛毯等企业的出口用箱。</p>
+        <h3>自动化打包</h3>
+        <p>永旺玻璃厂、富强包装等企业的自动打包异形箱。</p>
+        <h3>食品与冷链</h3>
+        <p>紫菜食品专用箱、新爱食品海鲜防潮箱。</p>
+      </div>
+    </dialog>
   </body>
 </html>
