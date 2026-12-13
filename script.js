@@ -38,6 +38,7 @@ let layoutFrame = 0;
 let stageWidth = 0;
 let storyTop = 0;
 let headerHeight = 0;
+let productOffset = 0;
 
 function setMenu(open) {
   header.classList.toggle('open', open);
@@ -396,6 +397,7 @@ function paint() {
   // Finish layout reads before mutating the sticky scenes, particularly on iOS.
   const height = innerHeight;
   const productTop = sections[0].getBoundingClientRect().top;
+  productOffset = productTop - headerHeight;
   const capability = cinematic ? t > 2.4 : machine.getBoundingClientRect().top < height * 0.55;
   let id = capability ? 'capability' : 'top';
   if (productTop < height * 0.43) {
@@ -423,6 +425,8 @@ function schedule() {
 const narrow = matchMedia('(max-width: 920px)');
 function layout() {
   if (frame) cancelAnimationFrame(frame);
+  const previousViewport = viewport;
+  const wasCinematic = cinematic;
   const enable = !reduce.matches && !shortScreen.matches;
   if (cinematic && !enable) {
     sections[0].style.removeProperty('--product-scale');
@@ -455,6 +459,12 @@ function layout() {
   stageWidth = stage.clientWidth;
   storyTop = story.offsetTop;
   headerHeight = header.offsetHeight;
+  // A resize can move the catalog by seven times the viewport change.
+  // Correct only the remaining shift after the browser's own scroll anchoring.
+  if (currentSection === sections[0].id && (previousViewport !== viewport || wasCinematic !== cinematic)) {
+    const shift = sections[0].getBoundingClientRect().top - headerHeight - productOffset;
+    if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' });
+  }
   // A collapsing browser toolbar fires resize events without changing the 100svh stage.
   if (dust.width !== stageWidth || dust.height !== viewport) {
     dust.width = Math.max(1, stageWidth);

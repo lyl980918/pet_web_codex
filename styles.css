@@ -1,4 +1,6 @@
 :root {
+  /* The dark story and light catalog each supply their own palette. */
+  color-scheme: only light;
   --paper: #f5f5f7;
   --black: #080809;
   --gold: #ffb551;
@@ -601,7 +603,8 @@ details p {
   padding-block: clamp(84px, 8vw, 180px);
   overflow: hidden;
   isolation: isolate;
-  background: radial-gradient(ellipse at 68% 57%, #fff 10%, #f5f5f7 52%, #eeeef0);
+  /* Match the product photos' backdrop without blending them into a forced dark background. */
+  background: linear-gradient(90deg, #f3f3f5, #fefefe 48%);
   min-height: 48vw;
 }
 .product-nav {
@@ -655,7 +658,6 @@ details p {
   object-fit: contain;
   top: 7%;
   right: 1.6%;
-  mix-blend-mode: multiply;
   z-index: -1;
 }
 .products h3 {
@@ -1009,15 +1011,14 @@ dialog .close {
   .menu i {
     display: block;
     width: 21px;
-    height: 1.6px;
-    background: currentColor;
+    border-top: 2px solid currentColor;
     transition: transform 0.3s;
   }
   .menu[aria-expanded='true'] i:first-child {
-    transform: translateY(3.8px) rotate(45deg);
+    transform: translateY(4px) rotate(45deg);
   }
   .menu[aria-expanded='true'] i + i {
-    transform: translateY(-3.8px) rotate(-45deg);
+    transform: translateY(-4px) rotate(-45deg);
   }
   nav {
     position: absolute;
@@ -1250,44 +1251,8 @@ dialog .close {
     height: 65%;
     top: 56%;
   }
-  .solutions {
-    padding-block: 68px;
-  }
   h2 {
     font-size: clamp(36px, 8.6vw, 64px);
-  }
-  .product-nav {
-    margin: 26px 0 14px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    width: 100%;
-    gap: 0;
-    border: 0;
-  }
-  .product-nav button {
-    font-size: clamp(14px, 3.7vw, 18px);
-    padding-block: 0.9em;
-    border-bottom: 1px solid #1112;
-  }
-  .product-nav button + button {
-    margin: 0;
-  }
-  .product-nav button + button::before {
-    content: none;
-  }
-  .products img {
-    position: static;
-    width: 100%;
-    height: min(64vw, 44vh);
-    margin: 22px auto;
-  }
-  .products p {
-    min-height: 5.4em;
-    max-width: 35em;
-  }
-  .products h3 {
-    font-size: 24px;
-    margin-bottom: 0.4em;
   }
   .inline-link {
     margin-top: 0.8em;
@@ -1409,6 +1374,92 @@ dialog .close {
   dialog .close {
     top: 10px;
     right: 10px;
+  }
+}
+/* Leave room for the title, two rows of tabs and the description with browser bars visible. */
+@media (max-width: 760px), (max-aspect-ratio: 1/1), (max-width: 960px) and (max-height: 600px) {
+  .solutions {
+    --product-gap: clamp(8px, calc(var(--screen) * 0.055 - 24px), 22px);
+    padding-block: calc(2 * var(--product-gap));
+    background: #fefefe;
+  }
+  .solutions h2 {
+    font-size: clamp(28px, calc(var(--screen) * 0.048), max(36px, 7vw));
+  }
+  .product-nav {
+    margin: var(--product-gap) 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    border: 0;
+  }
+  .product-nav button {
+    font-size: clamp(14px, 3.7vw, 18px);
+    min-height: 44px;
+    padding-block: 0.65em;
+    border-bottom: 1px solid #1112;
+  }
+  .product-nav button + button {
+    margin: 0;
+  }
+  .product-nav button + button::before {
+    content: none;
+  }
+  .products img {
+    position: static;
+    width: 100%;
+    height: clamp(132px, calc(var(--screen) * 0.54 - 152px), 64vw);
+    margin: var(--product-gap) auto;
+  }
+  .products h3 {
+    font-size: clamp(20px, calc(var(--screen) * 0.035), 24px);
+    line-height: 1.3;
+    margin-bottom: 0.3em;
+  }
+  .products p {
+    font-size: clamp(15px, calc(var(--screen) * 0.023), 16px);
+    line-height: 1.65;
+    min-height: 4.95em;
+    max-width: 35em;
+  }
+  .solutions .inline-link {
+    margin-top: 4px;
+    min-height: 40px;
+  }
+}
+@media (min-width: 568px) and (max-width: 960px) and (max-height: 600px) and (orientation: landscape) {
+  .solutions {
+    padding-right: 46%;
+    min-height: calc(var(--screen) - var(--head));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .solutions h2 {
+    font-size: clamp(21px, 3.4vw, 28px);
+  }
+  .solutions h2 br {
+    display: none;
+  }
+  .product-nav {
+    margin-bottom: 12px;
+  }
+  .product-nav button {
+    font-size: 14px;
+  }
+  .products img {
+    position: absolute;
+    top: 5%;
+    right: 1%;
+    width: 43%;
+    height: 90%;
+    margin: 0;
+  }
+  .products p {
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 4.5em;
   }
 }
 @media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 2/3) {
