@@ -40,6 +40,38 @@ let storyTop = 0;
 let headerHeight = 0;
 let productOffset = 0;
 
+// Keep the first paint, scripts and offline previews independent of the CDN.
+const mediaHost = 'https://cdn.lankebox.cn/';
+const useCDN = ['https://www.lankebox.cn', 'https://lankebox.cn'].includes(location.origin);
+if (useCDN) {
+  const connection = document.createElement('link');
+  connection.rel = 'preconnect';
+  connection.href = mediaHost;
+  document.head.append(connection);
+  for (const img of $$('.machine-art img, .products img, .info img, .about img')) {
+    const attr = img.hasAttribute('srcset') ? 'srcset' : 'src';
+    const original = img.getAttribute(attr);
+    img.addEventListener('error', () => img.setAttribute(attr, original), { once: true });
+    img.setAttribute(attr, original.replace(/(^|,\s*)assets\//g, '$1' + mediaHost + 'assets/'));
+  }
+}
+
+// Retry only once, and only if the failed source is still selected.
+function loadClip(video, path, onRetry) {
+  if (useCDN) {
+    const url = mediaHost + path;
+    video.onerror = () => {
+      if (video.src !== url) return;
+      video.onerror = null;
+      video.src = path;
+      onRetry?.();
+    };
+    video.src = url;
+  } else {
+    video.src = path;
+  }
+}
+
 function setMenu(open) {
   header.classList.toggle('open', open);
   menu.setAttribute('aria-expanded', String(open));
@@ -246,13 +278,15 @@ hero.addEventListener('pointermove', (e) => {
 function scrubber(video) {
   let progress = 0;
   let lastFrame = -1;
+  let path;
   let blobURL;
   let fallback;
   // Native byte-range requests can decode the first GOP while later frames load.
   function prepare() {
     video.poster = video.dataset.poster;
     video.preload = 'auto';
-    video.src = mobileVideo.matches ? video.dataset.mobile : video.dataset.src;
+    path = mobileVideo.matches ? video.dataset.mobile : video.dataset.src;
+    loadClip(video, path);
   }
   function update() {
     if (reduce.matches || !Number.isFinite(video.duration) || video.seeking) return;
@@ -273,7 +307,7 @@ function scrubber(video) {
       const controller = new AbortController();
       fallback = controller;
       try {
-        const response = await fetch(video.src, { signal: controller.signal });
+        const response = await fetch(path, { signal: controller.signal });
         if (!response.ok) return;
         const file = await response.blob();
         if (controller.signal.aborted || reduce.matches) return;
@@ -536,12 +570,20 @@ tabs.forEach((tab, i) => {
 
 const filmDialog = $('#film');
 const film = $('#film video');
-$('.film-open').onclick = () => {
-  if (!film.poster) film.poster = film.dataset.poster;
-  filmDialog.showModal();
+function playFilm() {
+  if (!filmDialog.open) return;
   film.play().catch(() => {
     /* Standard video controls remain available. */
   });
+}
+$('.film-open').onclick = () => {
+  if (!film.poster) film.poster = film.dataset.poster;
+  if (useCDN && !film.hasAttribute('src')) {
+    const source = $$('source', film).find((el) => !el.media || matchMedia(el.media).matches);
+    loadClip(film, source.getAttribute('src'), playFilm);
+  }
+  filmDialog.showModal();
+  playFilm();
 };
 filmDialog.addEventListener('close', () => {
   film.pause();
